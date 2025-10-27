@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulatore Pensionanamento</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#ffffff;
+      --text:#1f2937;
+      --brand:#0a24eb;
+      --brand-2:#30cdfc;
+      --muted:#6b7280;
+      --ring:24,160,251;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Halyard Display, sans-serif;
+      background:
+        radial-gradient(1200px 600px at -10% -10%, #30cdfc30, transparent 60%),
+        radial-gradient(1200px 600px at 110% 110%, #0a24eb20, transparent 60%),
+        var(--bg);
+      color:var(--text);
+      display:flex;
+      flex-direction:column;
+    }
+    header{
+      width:100%;
+      background:linear-gradient(90deg, var(--brand), var(--brand-2));
+      color:white;
+      padding:18px 16px;
+      text-align:center;
+      font-weight:800;
+      font-size: clamp(18px, 2.6vw, 24px);
+      letter-spacing:.3px;
+      position:sticky; top:0; z-index:5;
+      box-shadow: 0 4px 24px rgba(10,36,235,.25);
+    }
+    main{flex:1; display:grid; place-items:center; padding:24px 16px 48px;}
+    .app{width:min(760px, 94vw); background:var(--card); border-radius:22px; padding:28px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 30px rgba(10,36,235,.08); position:relative; overflow:hidden;}
+    .blob{position:absolute; z-index:0; filter: blur(30px); opacity:.45; animation: float 8s ease-in-out infinite; pointer-events:none;}
+    .blob.b1{width:220px; height:220px; background:#30cdfc55; top:-60px; right:-40px; border-radius:46% 54% 42% 58% / 42% 45% 55% 58%}
+    .blob.b2{width:220px; height:220px; background:#0a24eb40; bottom:-70px; left:-40px; border-radius:50% 50% 38% 62% / 48% 41% 59% 52%}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+    .badge{position:relative; z-index:1; display:inline-flex; align-items:center; gap:8px; background:#e9f6ff; color:#0a24eb; padding:8px 12px; border-radius:999px; font-size:13px; font-weight:700; margin-bottom:10px;}
+    .title{position:relative; z-index:1; font-size:clamp(24px,4vw,38px); font-weight:900; margin:6px 0 6px; text-align:center;}
+    form{position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:14px 16px;}
+    label{display:block; font-weight:700; margin-bottom:6px;}
+    .field{display:flex; flex-direction:column;}
+    .field input{width:100%; padding:12px 14px; border-radius:12px; border:1px solid #e5e7eb; font-size:16px; outline:none; background:#fbfcfe; transition:.2s border-color,.2s box-shadow,.2s transform;}
+    .field input:focus{border-color:rgba(var(--ring),.7); box-shadow:0 0 0 6px rgba(var(--ring),.08); transform:translateY(-1px);}
+    .span-2{grid-column:span 2;}
+    button.primary{grid-column:span 2; background:linear-gradient(90deg,var(--brand),var(--brand-2)); color:white; border:none; padding:14px 18px; border-radius:14px; font-size:16px; font-weight:800; letter-spacing:.3px; cursor:pointer; transition:.2s transform,.2s filter; box-shadow:0 10px 24px rgba(10,36,235,.25);}
+    button.primary:hover{filter:brightness(1.04)} button.primary:active{transform:translateY(1px)}
+    .result{position:relative; z-index:1; display:none;}
+    .card{width:100%; background:var(--card); border-radius:20px; padding:0; overflow:hidden; border:1px solid #eef2ff;}
+    .hero{background:linear-gradient(90deg,var(--brand),var(--brand-2)); color:white; padding:22px 22px 18px;}
+    .hero h2{margin:10px 0 6px; line-height:1.05; font-size:clamp(18px,3vw,28px); text-align:center;}
+    .answer{padding:18px 22px; font-size:clamp(24px,4vw,38px); font-weight:900; color:var(--brand); text-align:center; line-height:1.15;}
+    .actions{display:flex; gap:10px; padding:16px 22px 22px; flex-wrap:wrap; justify-content:center}
+    .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 16px; border-radius:14px; border:none; cursor:pointer; background:#111827; color:white; font-weight:800; letter-spacing:.3px; box-shadow:0 10px 22px rgba(17,24,39,.18); text-decoration:none}
+    .btn.secondary{background:#ffffff; color:#111827; border:1px solid #e5e7eb; box-shadow:none}
+    .confetti{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+    .confetti i{position:absolute; width:8px; height:14px; opacity:.9; background:linear-gradient(180deg,var(--brand-2),var(--brand)); transform:rotate(20deg); animation:fall 6s linear forwards; border-radius:2px;}
+    @keyframes fall{0%{transform:translateY(-20%) rotate(0deg)}100%{transform:translateY(120vh) rotate(540deg)}} 
+    [data-view="form"] .form{display:block} [data-view="form"] .result{display:none} [data-view="result"] .form{display:none} [data-view="result"] .result{display:block}
+
+    /* MOBILE OPTIMIZATION */
+    @media (max-width: 768px) {
+      main {
+        padding: 20px 12px 40px;
+        display: flex;
+        justify-content: center;
+      }
+      .app {
+        width: 100%;
+        max-width: 480px;
+        padding: 24px;
+        text-align: center;
+      }
+      .badge {
+        font-size: 12px;
+        padding: 6px 10px;
+        text-align: center;
+        justify-content: center;
+      }
+      .title {
+        font-size: clamp(26px, 7vw, 34px);
+        margin-bottom: 24px;
+        line-height: 1.1;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+      .field {
+        width: 100%;
+      }
+      .field label {
+        text-align: left;
+        margin-bottom: 4px;
+      }
+      .field input {
+        width: 100%;
+        font-size: 18px;
+        padding: 14px 16px;
+        border-radius: 12px;
+      }
+      button.primary {
+        width: 100%;
+        font-size: 18px;
+        padding: 16px 18px;
+      }
+    }
+  </style>
+</head>
+<body data-view="form">
+  <header>Simulatore Pensionanamento</header>
+  <main>
+    <div class="app">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <section class="form">
+        <div class="badge">Compila i campi e scopri la tua “profezia”</div>
+        <h1 class="title">Quando andrai in pensione?</h1>
+        <form id="pensione-form" novalidate>
+          <div class="field"><label for="nome">Nome</label><input id="nome" type="text" required placeholder="Mario"/></div>
+          <div class="field"><label for="cognome">Cognome</label><input id="cognome" type="text" required placeholder="Rossi"/></div>
+          <div class="field"><label for="azienda">In che azienda lavori?</label><input id="azienda" type="text" required placeholder="Es. Nana Bianca, settore…"/></div>
+          <div class="field"><label for="tempo">Da quanto tempo?</label><input id="tempo" type="text" required placeholder="Es. 7 anni"/></div>
+          <button type="button" id="calcola" class="primary">Ottieni il calcolo pensione</button>
+        </form>
+      </section>
+      <section class="result">
+        <div class="confetti" id="confetti"></div>
+        <div class="card">
+          <div class="hero"><h2 id="titolo">Calcolo pensione:</h2></div>
+          <div class="answer" id="risposta">…</div>
+          <div class="actions">
+            <button class="btn" id="back">Torna indietro</button>
+            <button class="btn secondary" id="random">Nuova profezia</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const frasi = [
+      'Non hai vinto, ritenta!',
+      'Non ci arriverai mai!',
+      'Veramente lo chiedi pure?',
+      'Meglio se vai a farti un drink!',
+      'Mai, il cantiere puoi osservarlo anche nel weekend!',
+      'Cosa ci fai in pensione quando puoi essere in Nana?',
+      'Pensione? È una leggenda metropolitana.'
+    ];
+    function randOf(arr){return arr[Math.floor(Math.random()*arr.length)]}
+    const el={body:document.body,formInputs:()=>document.querySelectorAll('input[required]'),btnCalcola:document.getElementById('calcola'),btnBack:document.getElementById('back'),btnRandom:document.getElementById('random'),titolo:document.getElementById('titolo'),risposta:document.getElementById('risposta'),confetti:document.getElementById('confetti')};
+    function validateForm(){let valid=true;el.formInputs().forEach(input=>{if(!input.value.trim()){input.style.borderColor='#ef4444';valid=false;}else{input.style.borderColor='#e5e7eb';}});return valid;}
+    function spawnConfetti(){for(let i=0;i<24;i++){const iEl=document.createElement('i');iEl.style.left=Math.round(Math.random()*100)+'%';iEl.style.top='-10%';iEl.style.animationDelay=(Math.random()*1.2)+'s';iEl.style.width=(6+Math.random()*6)+'px';iEl.style.height=(10+Math.random()*10)+'px';el.confetti.appendChild(iEl);setTimeout(()=>iEl.remove(),6000);}} 
+    function goResult(opts){el.risposta.textContent=randOf(frasi);spawnConfetti();document.body.setAttribute('data-view','result');}
+    el.btnCalcola.addEventListener('click',()=>{if(!validateForm()){alert('Per favore compila tutti i campi');return;}const nome=document.getElementById('nome').value.trim();const cognome=document.getElementById('cognome').value.trim();const azienda=document.getElementById('azienda').value.trim();const tempo=document.getElementById('tempo').value.trim();goResult({nome,cognome,azienda,tempo});});
+    el.btnBack.addEventListener('click',()=>{document.body.setAttribute('data-view','form');document.getElementById('nome').focus();});
+    el.btnRandom.addEventListener('click',()=>{el.risposta.textContent=randOf(frasi);spawnConfetti();});
+  </script>
+</body>
+</html>
